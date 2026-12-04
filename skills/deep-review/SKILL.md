@@ -1,6 +1,6 @@
 ---
 name: deep-review
-description: A four-finder-plus-adjudicator review that checks a diff for code quality, fit with the existing codebase, conformance to what was asked for, and impact on the product's users. Every surviving finding says what happens to users or the platform if it is left unresolved, and findings are ranked by that impact. Runs standalone ("review my changes") or on a pull request handed off by the sibling prompt-pipeline skill (pr=<number>).
+description: A six-finder-plus-adjudicator review that checks a diff for code quality, fit with the existing codebase, conformance to what was asked for, impact on the product's users, bloat, and whether its tests really test the production code. Every surviving finding says what happens to users or the platform if it is left unresolved, and findings are ranked by that impact. Runs standalone ("review my changes") or on a pull request handed off by the sibling prompt-pipeline skill (pr=<number>).
 when_to_use: Invoke when the user asks to review a diff, branch, pull request, or working-tree changes, or after prompt-pipeline's Handoff stage in a fresh session with pr=<number> or branch=<name>.
 ---
 
@@ -8,7 +8,7 @@ when_to_use: Invoke when the user asks to review a diff, branch, pull request, o
 
 Reviews a set of changes against a brief (what was asked for), a codebase map (how
 this codebase already does things), and a product map (who the users are and what
-the product promises). Four independent finders report; one adjudicator re-verifies
+the product promises). Six independent finders report; one adjudicator re-verifies
 every finding, scores confidence, assigns user impact, and states what happens if the
 finding is left unresolved.
 
@@ -51,7 +51,8 @@ Never write it into the target repository and never commit it.
 
 **Handoff mode (`pr=`):** read the pull request title and description
 (`gh pr view <n> --json title,body`). A prompt-pipeline handoff contains Goal,
-Acceptance criteria, Scope, Decisions, Verification, and Risks. Build the brief from
+Done when (with before and after results), Decisions, Budget versus actual, the Loop
+log, test changes with reasons, Risks, and open items. Build the brief from
 those sections without asking anything. If the description lacks a goal or acceptance
 criteria, say so, then fall back to the interactive brief below.
 
@@ -128,9 +129,9 @@ Write the combined map **yourself** to the cache path, starting with a header li
 recording the commit (`git rev-parse HEAD`) and the date. Subagents do not write to
 this path. Show the user a short summary before launching the finders.
 
-## 4 - Four parallel finders
+## 4 - Six parallel finders
 
-Launch all four in a single message (four concurrent Agent calls) so they run in
+Launch all six in a single message (six concurrent Agent calls) so they run in
 parallel.
 
 **Choose the agent type once and reuse it for all finders and the adjudicator:** check
@@ -147,9 +148,12 @@ Give each finder **only the context it uses**, pasted inline as text (not paths)
 | Implementation fit | diff + structure map |
 | Spec conformance | diff + review brief |
 | User and product impact | diff + review brief + "Product and users" section |
+| Bloat | diff + review brief + structure map |
+| Test integrity | diff + review brief + target path + base ref |
 
-Tell every finder explicitly: **work only from the text given in this prompt - do not
-explore the target repository, run Bash or Grep, or read other files.** If something
+Tell every finder except Test integrity explicitly: **work only from the text given
+in this prompt - do not explore the target repository, run Bash or Grep, or read other
+files.** If something
 is unclear from what is given, note the uncertainty in the finding rather than
 investigating.
 
@@ -189,10 +193,38 @@ compliment, not a finding.
 > name the affected user group and the flow. If the product section says there is no
 > product documentation, review only against the brief and say so.
 
+**Bloat finder:**
+> Using the review brief and structure map above, find every line of the diff that
+> does not serve what the brief asks for. Look for: abstractions, base classes,
+> factories, registries, options, flags, or parameters with a single use or none;
+> wrappers that only forward; code the structure map shows already exists in a helper;
+> dead or unreachable code; defensive checks on values the code behind a trust
+> boundary already guarantees; comments that restate the code; and files or layers
+> added where an existing one would do. If the brief states a budget, compare the
+> diff's size against it. For each finding, say what to delete or reuse and roughly
+> how many lines it removes. A larger diff is fine when every line serves the brief.
+
+**Test-integrity finder** (the one finder allowed to use tools, and only these):
+> Check whether the tests in this diff prove the production behaviour the brief asks
+> for. From the text, look for: mocks, patches, or fakes of the code under test itself
+> (rather than of external boundaries such as network, clock, or third-party services);
+> assertions on mock calls in place of real outputs; tautological or always-true
+> assertions; tests that re-implement the production logic to compute the expected
+> value; expected values hard-coded to whatever the code returns; tests skipped,
+> loosened, or deleted by the diff; and changed production behaviour that no test
+> exercises.
+> Then prove it: create a throwaway worktree at the base ref outside the target
+> (`git -C <target> worktree add <tmp dir> <base ref>`), copy in only the new and
+> changed test files, run only those tests with the repo's test command, and record
+> which ones pass. A new test that passes on the base ref, where the brief says
+> behaviour changes, does not test the change. Remove the worktree when done
+> (`git -C <target> worktree remove --force <tmp dir>`). If the tests cannot run
+> there, say why and report the text findings only. Change nothing in the target.
+
 ## 5 - Adjudicator
 
-After all four finders return, spawn one more agent (same type and model as step 4).
-Give it: all four finders' raw output verbatim, the diff, the brief, and the full map.
+After all six finders return, spawn one more agent (same type and model as step 4).
+Give it: all six finders' raw output verbatim, the diff, the brief, and the full map.
 Instruct it, verbatim:
 
 > Re-verify every finding above against the actual current file content and the
@@ -257,7 +289,7 @@ Produce ONE finalized review using exactly this template:
 ## Findings
 
 ### 1. <short title> - Impact: Critical (confidence <score>/100)
-- **Raised by:** <Quality | Implementation fit | Spec conformance | User and product impact>
+- **Raised by:** <Quality | Implementation fit | Spec conformance | User and product impact | Bloat | Test integrity>
 - **Location:** `<file:line>` (or `<file:section>`)
 - **Issue:** <1-2 sentence description>
 - **Failure scenario:** <concrete inputs or state -> wrong output, crash, or consequence>
@@ -272,7 +304,7 @@ Produce ONE finalized review using exactly this template:
 
 ## Summary
 <N> finding(s) surfaced (<c> critical, <h> high, <m> medium, <l> low). <M> raw
-finding(s) from the four finders were checked and dropped (false positive,
+finding(s) from the six finders were checked and dropped (false positive,
 unverifiable, or below the confidence threshold).
 ```
 

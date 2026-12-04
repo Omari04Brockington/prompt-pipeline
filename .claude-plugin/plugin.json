@@ -1,8 +1,10 @@
 {
   "name": "prompt-pipeline",
-  "description": "Request-to-production workflow (scout, grill, approve, execute, hand off) plus a user-impact-aware deep review.",
-  "version": "2.0.0",
-  "author": { "name": "Omari04Brockington" },
+  "description": "Builds features, refactors, migrations, and non-trivial bug fixes end to end as a graph (scout, grill, pin, blind tests, merge loop, verify, handoff) with a retro that improves the skill. Also includes a six-finder user-impact deep review.",
+  "version": "3.0.0",
+  "author": {
+    "name": "Omari04Brockington"
+  },
   "repository": "https://github.com/Omari04Brockington/prompt-pipeline",
   "license": "MIT"
 }
