@@ -8,7 +8,7 @@
     {
       "name": "prompt-pipeline",
       "source": "./",
-      "description": "Request-to-production workflow (scout, grill, approve, execute, hand off) plus a user-impact-aware deep review."
+      "description": "Builds features, refactors, migrations, and non-trivial bug fixes end to end as a graph (scout, grill, pin, blind tests, merge loop, verify, handoff) with a retro that improves the skill. Also includes a six-finder user-impact deep review."
     }
   ]
 }
