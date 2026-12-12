@@ -16,6 +16,9 @@ nothing the user has not accepted.
   line> - runs: <run ids>`, plus `(provisional)` when it rests on one run. A new id is
   the highest id ever used + 1; ids are never reused.
 - `proposals/<date>-<slug>.md`: one file per proposal, kept after a decision.
+- `config.json` *(optional)*: `{"wiki_root": "<absolute path>"}` pointing to an LLM wiki
+  vault (`wiki/index.md`, `wiki/log.md`, `wiki/engineering/`) for compounding synthesis
+  beyond the 20-rule `lessons.md` cap.
 
 `repo` is the GitHub `owner/name`, or the folder name outside GitHub. The run id is
 `<repo>#<pr or branch>`. The retro finds its run by `repo` plus `pr` or `branch`.
@@ -90,6 +93,13 @@ Counts and trends come from reading the ledger, so they live in one place.
    a new branch, never to the installed plugin cache; when the repo has an eval set,
    run it through `anthropic-skills:skill-creator` and show before and after. Commit or
    push only as the user allows. Append the decided record.
+   - **Wiki sync (optional):** When `config.json` sets `wiki_root` and
+     `<wiki_root>/wiki/index.md` exists, synthesize the run's accepted or retired
+     lessons and key failure patterns into
+     `<wiki_root>/wiki/engineering/prompt-pipeline-retros.md` (linking relevant pages
+     under `<wiki_root>/wiki/projects/`), update `<wiki_root>/wiki/index.md`, and append
+     a dated `retro` entry to `<wiki_root>/wiki/log.md`. Keep `lessons.md` terse; put
+     full failure scenarios, cross-run patterns, and retired lessons in the wiki.
 6. **Report** the trend over the last 10 runs: actual versus budget, loops per run,
    findings per run grouped by `class` and by `should_have_caught`, and blind tests
    that survived mutation. One short table, then the accepted changes.
