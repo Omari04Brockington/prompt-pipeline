@@ -81,7 +81,10 @@ Create `pipeline.md` in the session scratchpad, outside the target, never commit
 - **Decisions**: one line each, with the rejected option where it matters.
 - **Out of scope**.
 - **Lessons applied**: each line from the ledger's `lessons.md` (global and this repo)
-  that bears on this run, and how the plan honours it.
+  that bears on this run, and how the plan honours it. When
+  `~/.claude/prompt-pipeline/config.json` sets `wiki_root`, also check
+  `<wiki_root>/wiki/index.md` for matching project, decision, or engineering pages
+  (such as `prompt-pipeline-retros.md`) and cite any guardrails applied.
 - **Budget**: non-test lines added, lines removed, and files touched, each with a
   one-line reason. A lean change usually removes code too. Locked once the plan check
   is done; only the user changes it after that.
