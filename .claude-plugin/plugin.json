@@ -1,7 +1,7 @@
 {
   "name": "prompt-pipeline",
-  "description": "Builds features, refactors, migrations, and non-trivial bug fixes end to end as a graph (scout, grill, pin, blind tests, merge loop, verify, handoff) with a retro that improves the skill. Also includes a six-finder user-impact deep review.",
-  "version": "3.0.0",
+  "description": "Build and verify changes using light, standard or critical checks. Review changes independently with deep-review and run retrospectives from a handoff.",
+  "version": "4.0.0",
   "author": {
     "name": "Omari04Brockington"
   },
